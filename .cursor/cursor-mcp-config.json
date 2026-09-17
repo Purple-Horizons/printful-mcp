@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "printful": {
+      "command": "/absolute/path/to/printful-mcp/.venv/bin/printful-mcp",
+      "env": {
+        "PRINTFUL_API_KEY": "your-api-key-here"
+      }
+    }
+  }
+}

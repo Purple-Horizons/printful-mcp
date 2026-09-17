@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "printful": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/Purple-Horizons/printful-mcp@main",
+        "printful-mcp"
+      ],
+      "env": {
+        "PRINTFUL_API_KEY": "${PRINTFUL_API_KEY}"
+      }
+    }
+  }
+}
