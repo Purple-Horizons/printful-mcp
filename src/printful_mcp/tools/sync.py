@@ -35,8 +35,14 @@ async def list_sync_products(client: PrintfulClient, params: ListSyncProductsInp
             "offset": params.offset,
         }
         
-        # Use v1 API
-        data = await client.get("/store/products", version="v1", params=query_params)
+        # Use v1 API: Shopify/integrated stores use /sync/products, Manual/API stores use /store/products
+        try:
+            data = await client.get("/sync/products", version="v1", params=query_params)
+        except PrintfulAPIError as first_err:
+            if first_err.status_code in (400, 404):
+                data = await client.get("/store/products", version="v1", params=query_params)
+            else:
+                raise
         
         if params.format == "json":
             return json.dumps(data, indent=2)
@@ -51,10 +57,13 @@ async def list_sync_products(client: PrintfulClient, params: ListSyncProductsInp
             ]
             
             for product in products:
+                variant_count = product.get('variants')
+                if variant_count is None:
+                    variant_count = len(product.get('sync_variants', []))
                 lines.extend([
                     f"## {product.get('name', 'Unnamed')}",
                     f"- **Sync Product ID:** {product['id']}",
-                    f"- **Sync Variants:** {len(product.get('sync_variants', []))}",
+                    f"- **Sync Variants:** {variant_count}",
                     f"- **External ID:** {product.get('external_id', 'N/A')}",
                     f"",
                 ])
@@ -73,8 +82,14 @@ async def get_sync_product(client: PrintfulClient, params: GetSyncProductInput) 
     This uses the v1 API as sync products are not yet available in v2.
     """
     try:
-        # Use v1 API
-        data = await client.get(f"/store/products/{params.sync_product_id}", version="v1")
+        # Use v1 API: Shopify/integrated stores use /sync/products/{id}, Manual/API stores use /store/products/{id}
+        try:
+            data = await client.get(f"/sync/products/{params.sync_product_id}", version="v1")
+        except PrintfulAPIError as first_err:
+            if first_err.status_code in (400, 404):
+                data = await client.get(f"/store/products/{params.sync_product_id}", version="v1")
+            else:
+                raise
         
         if params.format == "json":
             return json.dumps(data, indent=2)
